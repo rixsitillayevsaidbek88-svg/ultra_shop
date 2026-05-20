@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% block title %}{{ settings.shop_name }} — {{ settings.shop_tagline }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* HERO */
+.hero{min-height:92vh;display:flex;align-items:center;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 70% 50%,rgba(201,168,76,.08) 0%,transparent 60%),
+             radial-gradient(ellipse at 30% 80%,rgba(201,168,76,.05) 0%,transparent 50%),
+             var(--bg)}
+.hero::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(201,168,76,.02) 0,rgba(201,168,76,.02) 1px,transparent 1px,transparent 60px),
+             repeating-linear-gradient(0deg,rgba(201,168,76,.02) 0,rgba(201,168,76,.02) 1px,transparent 1px,transparent 60px)}
+.hero-inner{position:relative;max-width:1280px;margin:0 auto;padding:0 40px;width:100%}
+.hero-kicker{display:inline-flex;align-items:center;gap:10px;
+  background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);
+  padding:8px 20px;border-radius:32px;margin-bottom:28px}
+.hero-kicker span{color:var(--gold);font-size:.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.hero-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{font-family:var(--font);font-size:clamp(3rem,7vw,5.5rem);font-weight:800;
+  line-height:1.0;letter-spacing:-2px;margin-bottom:24px}
+.hero-title .line1{color:var(--white)}
+.hero-title .line2{background:linear-gradient(135deg,var(--gold),var(--gold3),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.hero-sub{color:var(--gray);font-size:1.15rem;max-width:480px;line-height:1.7;margin-bottom:40px}
+.hero-btns{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:40px;margin-top:64px;padding-top:40px;
+  border-top:1px solid rgba(201,168,76,.1)}
+.hero-stat-num{font-family:var(--font);font-size:2rem;font-weight:800;color:var(--gold)}
+.hero-stat-label{color:var(--gray);font-size:.82rem;margin-top:2px}
+.hero-scroll{position:absolute;right:40px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px}
+.hero-scroll-line{width:1px;height:100px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);animation:scrollLine 2s infinite}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* MARQUEE */
+.marquee-wrap{background:linear-gradient(135deg,var(--gold),#a07830);padding:14px 0;overflow:hidden}
+.marquee{display:flex;gap:40px;animation:marquee 20s linear infinite;width:max-content}
+.marquee-item{white-space:nowrap;font-family:var(--font);font-weight:700;font-size:.85rem;
+  color:#000;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:16px}
+.marquee-item::after{content:'★';opacity:.5}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* CATEGORIES STRIP */
+.cat-strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cat-strip::-webkit-scrollbar{display:none}
+.cat-chip{display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  padding:10px 20px;border-radius:32px;text-decoration:none;color:var(--gray);
+  font-size:.85rem;font-weight:600;white-space:nowrap;transition:all .2s}
+.cat-chip:hover,.cat-chip.active{background:rgba(201,168,76,.1);border-color:var(--gold);color:var(--gold)}
+
+/* FEATURED STRIP */
+.feat-scroll{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.feat-scroll::-webkit-scrollbar{display:none}
+.feat-card{flex-shrink:0;width:280px;background:var(--bg2);border:1px solid var(--border);
+  cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.feat-card:hover{border-color:rgba(201,168,76,.3);transform:translateY(-3px)}
+.feat-img{height:200px;overflow:hidden;position:relative}
+.feat-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.feat-card:hover .feat-img img{transform:scale(1.05)}
+.feat-img-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--bg3)}
+.feat-body{padding:16px}
+.feat-name{font-family:var(--font);font-size:.95rem;font-weight:700;margin-bottom:8px;color:var(--white)}
+.feat-price{font-family:var(--font);font-size:1.1rem;font-weight:800;color:var(--gold)}
+.feat-old{color:var(--gray);text-decoration:line-through;font-size:.82rem}
+
+/* WHY US */
+.why-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px}
+.why-card{background:var(--bg2);border:1px solid var(--border);padding:32px 24px;border-radius:var(--radius);
+  transition:border-color .2s}
+.why-card:hover{border-color:rgba(201,168,76,.3)}
+.why-icon{font-size:2.5rem;margin-bottom:16px}
+.why-title{font-family:var(--font);font-size:1.05rem;font-weight:700;color:var(--white);margin-bottom:8px}
+.why-text{color:var(--gray);font-size:.88rem;line-height:1.6}
+
+@media(max-width:768px){
+  .hero-inner{padding:0 16px}
+  .hero-stats{gap:24px}
+  .hero-stat-num{font-size:1.5rem}
+  .hero-scroll{display:none}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">
+      <div class="hero-dot"></div>
+      <span>Premium do'kon</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="line1">{{ settings.hero_title|default:"Eng sifatli"|wordcount|yesno:"," }}</span>
+      <span class="line2">{{ settings.hero_title|default:"Eng sifatli mahsulotlar" }}</span>
+    </h1>
+    <p class="hero-sub">{{ settings.hero_sub }}</p>
+    <div class="hero-btns">
+      <a href="/catalog/" class="btn-gold" style="font-size:.95rem">Xarid qilish →</a>
+      <a href="/catalog/?sort=-views" class="btn-outline" style="font-size:.95rem">Mashhur</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">{{ settings.products|default:"100" }}+</div>
+        <div class="hero-stat-label">Mahsulotlar</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">5K+</div>
+        <div class="hero-stat-label">Mijozlar</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">24/7</div>
+        <div class="hero-stat-label">Yetkazib berish</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="hero-scroll-line"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee">
+    {% for t in "PREMIUM MAHSULOT · TEZKOR YETKAZISH · 100% ORIGINAL · KAFOLAT · SIFAT · ARZON NARX · PREMIUM MAHSULOT · TEZKOR YETKAZISH · 100% ORIGINAL · KAFOLAT · SIFAT · ARZON NARX ·"|make_list %}{% endfor %}
+    {% with "PREMIUM MAHSULOT · TEZKOR YETKAZISH · 100% ORIGINAL · KAFOLAT · SIFAT · ARZON NARX · PREMIUM MAHSULOT · TEZKOR YETKAZISH · 100% ORIGINAL · KAFOLAT · SIFAT · ARZON NARX · PREMIUM MAHSULOT · TEZKOR YETKAZISH · 100% ORIGINAL · KAFOLAT · SIFAT · ARZON NARX · PREMIUM MAHSULOT · TEZKOR YETKAZISH · 100% ORIGINAL · KAFOLAT · SIFAT · ARZON NARX · " as txt %}
+    <div class="marquee-item">{{ txt }}</div>
+    <div class="marquee-item">{{ txt }}</div>
+    {% endwith %}
+  </div>
+</div>
+
+<!-- KATEGORIYALAR -->
+{% if categories %}
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <div class="cat-strip">
+      {% for cat in categories %}
+      <a href="/catalog/?cat={{ cat.slug }}" class="cat-chip">
+        {{ cat.icon }} {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- FEATURED -->
+{% if featured %}
+<section class="section">
+  <div class="container">
+    <div class="section-header" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div>
+        <div class="section-tag">Tanlangan</div>
+        <h2 class="section-title">Top <span>mahsulotlar</span></h2>
+      </div>
+      <a href="/catalog/" class="btn-outline" style="padding:10px 24px;font-size:.85rem">Barchasi →</a>
+    </div>
+    <div class="feat-scroll">
+      {% for p in featured %}
+      <div class="feat-card" onclick="location.href='/product/{{ p.slug }}/'">
+        <div class="feat-img">
+          {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">
+          {% else %}<div class="feat-img-empty">{{ p.category.icon }}</div>{% endif %}
+          {% if p.discount_pct %}<span class="badge badge-sale" style="position:absolute;top:12px;left:12px">−{{ p.discount_pct }}%</span>{% endif %}
+          {% if p.is_new %}<span class="badge badge-new" style="position:absolute;top:12px;{% if p.discount_pct %}top:40px;{% endif %}left:12px">NEW</span>{% endif %}
+        </div>
+        <div class="feat-body">
+          <div class="feat-name">{{ p.name }}</div>
+          <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+            <div>
+              <span class="feat-price">{{ p.price|floatformat:0 }} so'm</span>
+              {% if p.old_price %}<span class="feat-old">{{ p.old_price|floatformat:0 }}</span>{% endif %}
+            </div>
+            <button class="pcard-btn" onclick="event.stopPropagation();addToCart({{ p.pk }},this)">+ Savat</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- NEW ARRIVALS -->
+{% if new_items %}
+<section class="section" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div class="section-header" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div>
+        <div class="section-tag">Yangi keldi</div>
+        <h2 class="section-title">Yangi <span>mahsulotlar</span></h2>
+      </div>
+      <a href="/catalog/?sort=-created_at" class="btn-outline" style="padding:10px 24px;font-size:.85rem">Barchasi →</a>
+    </div>
+    <div class="product-grid">
+      {% for p in new_items %}
+      <div class="pcard" onclick="location.href='/product/{{ p.slug }}/'">
+        <div class="pcard-img">
+          {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">
+          {% else %}<div class="pcard-img-empty">{{ p.category.icon }}</div>{% endif %}
+          <div class="pcard-badges">
+            {% if p.discount_pct %}<span class="badge badge-sale">−{{ p.discount_pct }}%</span>{% endif %}
+            {% if p.is_new %}<span class="badge badge-new">NEW</span>{% endif %}
+          </div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-cat">{{ p.category.name }}</div>
+          <div class="pcard-name">{{ p.name }}</div>
+          <div class="pcard-footer">
+            <div>
+              <span class="pcard-price">{{ p.price|floatformat:0 }} <small style="font-size:.75rem">so'm</small></span>
+              {% if p.old_price %}<span class="pcard-old">{{ p.old_price|floatformat:0 }}</span>{% endif %}
+            </div>
+            <button class="pcard-btn" onclick="event.stopPropagation();addToCart({{ p.pk }},this)">+ Savat</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- WHY US -->
+<section class="section">
+  <div class="container">
+    <div class="section-header" style="text-align:center">
+      <div class="section-tag" style="display:flex;justify-content:center">Bizning afzallik</div>
+      <h2 class="section-title">Nima uchun <span>biz</span>?</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">⚡</div><div class="why-title">Tezkor yetkazish</div><div class="why-text">Buyurtma bergandan 24-48 soat ichida yetkazib beramiz</div></div>
+      <div class="why-card"><div class="why-icon">💎</div><div class="why-title">100% Original</div><div class="why-text">Faqat sertifikatlangan, original mahsulotlar</div></div>
+      <div class="why-card"><div class="why-icon">🛡️</div><div class="why-title">Kafolat</div><div class="why-text">Har bir mahsulotga to'liq qaytarish kafolati</div></div>
+      <div class="why-card"><div class="why-icon">💳</div><div class="why-title">Qulay to'lov</div><div class="why-text">Karta, naqd, Click va Payme orqali to'lash imkoni</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));
+  border-top:1px solid rgba(201,168,76,.15);border-bottom:1px solid rgba(201,168,76,.15);
+  padding:80px 40px;text-align:center">
+  <div class="section-tag" style="justify-content:center;display:flex;margin-bottom:16px">Hoziroq boshlang</div>
+  <h2 style="font-family:var(--font);font-size:2.5rem;font-weight:800;margin-bottom:16px">
+    Xarid qilishga tayyormisiz?
+  </h2>
+  <p style="color:var(--gray);margin-bottom:32px">Yuzlab mahsulotlar sizni kutmoqda</p>
+  <a href="/catalog/" class="btn-gold" style="font-size:1rem;padding:16px 40px">Katalogni ko'rish →</a>
+</section>
+
+{% endblock %}

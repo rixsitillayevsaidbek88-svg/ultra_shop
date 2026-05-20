@@ -1,0 +1,56 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Buyurtma #{{ order.code }}{% endblock %}
+{% block page_title %}Buyurtma #{{ order.code }}{% endblock %}
+{% block topbar_actions %}<a href="/panel/orders/" class="btn btn-ghost btn-sm">← Orqaga</a>{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;max-width:1000px">
+  <div>
+    <div class="panel-card" style="margin-bottom:20px">
+      <div class="panel-card-head"><span class="panel-card-title">📦 Buyurtma tarkibi</span></div>
+      <table>
+        <thead><tr><th>Mahsulot</th><th>Narx</th><th>Miqdor</th><th>Jami</th></tr></thead>
+        <tbody>
+        {% for item in order.items.all %}
+        <tr>
+          <td style="font-weight:700">{{ item.product_name }}</td>
+          <td style="color:var(--gray)">{{ item.price|floatformat:0 }} so'm</td>
+          <td style="color:var(--gray)">×{{ item.qty }}</td>
+          <td style="font-family:var(--font);font-weight:800;color:var(--gold)">{{ item.subtotal|floatformat:0 }} so'm</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr>
+          <td colspan="3" style="text-align:right;font-weight:700;color:var(--gray);padding:14px 16px">Jami:</td>
+          <td style="font-family:var(--font);font-weight:800;font-size:1.1rem;color:var(--gold);padding:14px 16px">{{ order.total|floatformat:0 }} so'm</td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <div class="panel-card">
+      <div class="panel-card-head"><span class="panel-card-title">👤 Mijoz ma'lumotlari</span></div>
+      <div style="padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div><div style="color:var(--gray);font-size:.75rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Ism</div><div style="font-weight:700">{{ order.name }}</div></div>
+        <div><div style="color:var(--gray);font-size:.75rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Telefon</div><div><a href="tel:{{ order.phone }}" style="color:var(--gold);font-weight:700">{{ order.phone }}</a></div></div>
+        <div style="grid-column:1/-1"><div style="color:var(--gray);font-size:.75rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Manzil</div><div style="font-weight:700">{{ order.address }}</div></div>
+        {% if order.note %}<div style="grid-column:1/-1"><div style="color:var(--gray);font-size:.75rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Izoh</div><div style="color:var(--gray)">{{ order.note }}</div></div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="panel-card">
+    <div class="panel-card-head"><span class="panel-card-title">Holat va to'lov</span></div>
+    <div style="padding:24px">
+      <div style="margin-bottom:16px"><div style="color:var(--gray);font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Joriy holat</div>
+        <span class="badge badge-{{ order.status }}" style="font-size:.85rem;padding:6px 14px">{{ order.get_status_display }}</span></div>
+      <div style="margin-bottom:16px"><div style="color:var(--gray);font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">To'lov</div><div style="font-weight:700">{{ order.get_payment_display }}</div></div>
+      <div style="margin-bottom:20px"><div style="color:var(--gray);font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Sana</div><div style="color:var(--gray)">{{ order.created_at|date:"d.m.Y H:i" }}</div></div>
+      <form method="post">{% csrf_token %}
+        <div class="fg"><label class="fl">Holatni o'zgartirish</label>
+          <select class="fi" name="status">
+            {% for v,l in status_choices %}<option value="{{ v }}" {% if order.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;padding:13px">💾 Saqlash</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

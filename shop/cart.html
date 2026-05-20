@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Savat — {{ settings.shop_name }}{% endblock %}
+{% block extra_css %}
+<style>
+.cart-wrap{max-width:1000px;margin:0 auto;padding:48px 40px;display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start}
+h1.cart-title{font-family:var(--font);font-size:1.8rem;font-weight:800;margin-bottom:32px;grid-column:1/-1}
+.cart-items{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.cart-item{display:grid;grid-template-columns:72px 1fr auto auto;gap:16px;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border)}
+.cart-item:last-child{border-bottom:none}
+.ci-img{width:72px;height:72px;border-radius:8px;overflow:hidden;background:var(--bg3);flex-shrink:0}
+.ci-img img{width:100%;height:100%;object-fit:cover}
+.ci-img-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.ci-name{font-family:var(--font);font-weight:700;font-size:.95rem;color:var(--white);margin-bottom:4px}
+.ci-price{color:var(--gray);font-size:.85rem}
+.ci-qty{display:flex;align-items:center;gap:0;flex-shrink:0}
+.cq-btn{width:34px;height:34px;background:var(--bg3);border:1px solid var(--border);
+  color:var(--white);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cq-btn:hover{border-color:var(--gold);color:var(--gold)}
+.cq-num{width:42px;height:34px;background:var(--bg2);border:1px solid var(--border);border-left:none;border-right:none;
+  text-align:center;color:var(--white);font-family:var(--font);font-weight:700;font-size:.9rem;
+  display:flex;align-items:center;justify-content:center}
+.cq-btn:first-child{border-radius:6px 0 0 6px}
+.cq-btn:last-child{border-radius:0 6px 6px 0}
+.ci-sub{font-family:var(--font);font-weight:800;color:var(--gold);font-size:1rem;flex-shrink:0;min-width:100px;text-align:right}
+.ci-del{background:none;border:none;color:var(--gray);cursor:pointer;font-size:1.2rem;padding:4px 8px;transition:color .2s;flex-shrink:0}
+.ci-del:hover{color:var(--red)}
+/* SUMMARY */
+.cart-summary{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:28px;position:sticky;top:90px}
+.sum-title{font-family:var(--font);font-size:1.1rem;font-weight:800;margin-bottom:24px;color:var(--white)}
+.sum-row{display:flex;justify-content:space-between;margin-bottom:12px;font-size:.9rem;color:var(--gray)}
+.sum-total{display:flex;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);margin-top:8px}
+.sum-total-label{font-family:var(--font);font-weight:700;font-size:1rem;color:var(--white)}
+.sum-total-val{font-family:var(--font);font-weight:800;font-size:1.4rem;color:var(--gold)}
+.sum-checkout{display:block;width:100%;background:linear-gradient(135deg,var(--gold),#a07830);color:#000;
+  text-align:center;padding:15px;border-radius:8px;font-family:var(--font);font-weight:800;
+  font-size:.95rem;text-decoration:none;letter-spacing:.5px;transition:transform .2s;margin-top:20px}
+.sum-checkout:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,.3)}
+.sum-cont{display:block;text-align:center;color:var(--gray);font-size:.85rem;margin-top:12px;text-decoration:none;transition:color .2s}
+.sum-cont:hover{color:var(--white)}
+.empty-cart{grid-column:1/-1;text-align:center;padding:100px 20px;color:var(--gray)}
+.empty-cart .big{font-size:5rem;margin-bottom:16px}
+@media(max-width:768px){
+  .cart-wrap{grid-template-columns:1fr;padding:24px 16px}
+  .cart-item{grid-template-columns:56px 1fr;gap:12px}
+  .ci-sub,.ci-del{grid-column:2}
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="cart-wrap">
+  <h1 class="cart-title">🛒 Savatingiz</h1>
+  {% if cart %}
+  <div class="cart-items">
+    {% for pid,item in cart.items %}
+    <div class="cart-item" id="ci-{{ pid }}">
+      <div class="ci-img">
+        {% if item.image %}<img src="{{ item.image }}" alt="{{ item.name }}">
+        {% else %}<div class="ci-img-empty">📦</div>{% endif %}
+      </div>
+      <div>
+        <div class="ci-name">{{ item.name }}</div>
+        <div class="ci-price">{{ item.price|floatformat:0 }} so'm / dona</div>
+      </div>
+      <div class="ci-qty">
+        <button class="cq-btn" onclick="cqChange('{{ pid }}',-1)">−</button>
+        <div class="cq-num" id="cq-{{ pid }}">{{ item.qty }}</div>
+        <button class="cq-btn" onclick="cqChange('{{ pid }}',+1)">+</button>
+      </div>
+      <div class="ci-sub" id="cs-{{ pid }}">{{ item.price|floatformat:0 }} so'm</div>
+      <button class="ci-del" onclick="ciRemove('{{ pid }}')">✕</button>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="cart-summary">
+    <div class="sum-title">Buyurtma xulosa</div>
+    <div class="sum-row"><span>Mahsulotlar:</span><span id="sumCount">{{ cart|length }} ta</span></div>
+    <div class="sum-total">
+      <span class="sum-total-label">Jami:</span>
+      <span class="sum-total-val" id="sumTotal">{{ cart_total|floatformat:0 }} so'm</span>
+    </div>
+    <a href="/checkout/" class="sum-checkout">Buyurtma berish →</a>
+    <a href="/catalog/" class="sum-cont">← Xaridni davom ettirish</a>
+  </div>
+  {% else %}
+  <div class="empty-cart">
+    <div class="big">🛒</div>
+    <p style="font-size:1.1rem;margin-bottom:8px">Savat bo'sh</p>
+    <p style="font-size:.88rem;margin-bottom:24px">Xarid qilishni boshlang</p>
+    <a href="/catalog/" class="btn-gold">Katalogga o'tish →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function fmt(n){return Number(n).toLocaleString('uz-UZ')+' so\'m'}
+function ciRemove(pid){
+  fetch('/api/cart/remove/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF()},body:JSON.stringify({product_id:pid})})
+  .then(r=>r.json()).then(d=>{if(d.ok){document.getElementById('ci-'+pid)?.remove();document.getElementById('sumTotal').textContent=fmt(d.total);updateBadge(d.count);if(d.count===0)location.reload();}});
+}
+function cqChange(pid,delta){
+  const el=document.getElementById('cq-'+pid);
+  const nq=parseInt(el.textContent)+delta;
+  if(nq<1){ciRemove(pid);return;}
+  fetch('/api/cart/update/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF()},body:JSON.stringify({product_id:pid,qty:nq})})
+  .then(r=>r.json()).then(d=>{if(d.ok){el.textContent=nq;document.getElementById('cs-'+pid).textContent=fmt(d.subtotal);document.getElementById('sumTotal').textContent=fmt(d.total);updateBadge(d.count);}});
+}
+</script>
+{% endblock %}

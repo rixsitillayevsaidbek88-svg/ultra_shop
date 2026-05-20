@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtma — {{ settings.shop_name }}{% endblock %}
+{% block extra_css %}
+<style>
+.co-wrap{max-width:960px;margin:0 auto;padding:48px 40px;display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:start}
+h1{font-family:var(--font);font-size:1.8rem;font-weight:800;margin-bottom:32px;grid-column:1/-1;color:var(--white)}
+.co-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:32px}
+.co-section-title{font-family:var(--font);font-size:.75rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-weight:600;font-size:.85rem;color:var(--gray);margin-bottom:8px;letter-spacing:.3px}
+.form-inp{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--white);
+  padding:13px 16px;border-radius:8px;font-family:var(--body);font-size:.95rem;outline:none;transition:border .2s}
+.form-inp:focus{border-color:var(--gold)}
+.form-inp::placeholder{color:#444}
+textarea.form-inp{resize:vertical;min-height:80px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-opt{position:relative}
+.pay-opt input{display:none}
+.pay-opt label{border:1px solid var(--border);border-radius:8px;padding:14px 12px;cursor:pointer;
+  text-align:center;font-family:var(--font);font-weight:700;font-size:.85rem;display:block;
+  color:var(--gray);transition:all .2s}
+.pay-opt label:hover{border-color:rgba(201,168,76,.4);color:var(--white)}
+.pay-opt input:checked+label{border-color:var(--gold);background:rgba(201,168,76,.1);color:var(--gold)}
+.co-submit{width:100%;background:linear-gradient(135deg,var(--gold),#a07830);color:#000;
+  border:none;padding:16px;border-radius:8px;font-family:var(--font);font-weight:800;font-size:1rem;
+  cursor:pointer;letter-spacing:.5px;transition:transform .2s;margin-top:8px}
+.co-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,.3)}
+/* SIDEBAR */
+.co-summary{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:sticky;top:90px}
+.co-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.co-item:last-of-type{border-bottom:none}
+.co-img{width:48px;height:48px;border-radius:6px;overflow:hidden;background:var(--bg3);flex-shrink:0}
+.co-img img{width:100%;height:100%;object-fit:cover}
+.co-iname{font-family:var(--font);font-size:.85rem;font-weight:700;color:var(--white)}
+.co-iqty{font-size:.78rem;color:var(--gray)}
+.co-iprice{font-family:var(--font);font-size:.9rem;font-weight:800;color:var(--gold);margin-left:auto;flex-shrink:0}
+.co-total{display:flex;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);margin-top:4px}
+.co-total span:first-child{font-family:var(--font);font-weight:700;color:var(--white)}
+.co-total span:last-child{font-family:var(--font);font-weight:800;font-size:1.3rem;color:var(--gold)}
+.err-msg{background:rgba(232,25,44,.1);border:1px solid rgba(232,25,44,.3);color:var(--red);
+  padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:.9rem}
+@media(max-width:700px){.co-wrap{grid-template-columns:1fr;padding:24px 16px}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="co-wrap">
+  <h1>Buyurtma berish</h1>
+  <div class="co-form">
+    {% if messages %}{% for m in messages %}<div class="err-msg">{{ m }}</div>{% endfor %}{% endif %}
+    <form method="post">{% csrf_token %}
+      <div class="co-section-title">Shaxsiy ma'lumotlar</div>
+      <div class="form-group"><label class="form-label">Ism-familiya *</label><input class="form-inp" type="text" name="name" required placeholder="To'liq ismingiz"></div>
+      <div class="form-group"><label class="form-label">Telefon *</label><input class="form-inp" type="tel" name="phone" required placeholder="+998 XX XXX XX XX"></div>
+      <div class="form-group"><label class="form-label">Yetkazib berish manzili *</label><textarea class="form-inp" name="address" required placeholder="Ko'cha, uy, xonadon raqami..."></textarea></div>
+      <div class="form-group"><label class="form-label">Izoh</label><textarea class="form-inp" name="note" placeholder="Maxsus xohish..."></textarea></div>
+      <div class="co-section-title" style="margin-top:28px">To'lov usuli</div>
+      <div class="pay-grid form-group">
+        <div class="pay-opt"><input type="radio" name="payment" id="pc" value="card" checked><label for="pc">💳 Karta</label></div>
+        <div class="pay-opt"><input type="radio" name="payment" id="pn" value="cash"><label for="pn">💵 Naqd</label></div>
+        <div class="pay-opt"><input type="radio" name="payment" id="pcl" value="click"><label for="pcl">📱 Click</label></div>
+        <div class="pay-opt"><input type="radio" name="payment" id="pp" value="payme"><label for="pp">📱 Payme</label></div>
+      </div>
+      <button type="submit" class="co-submit">✅ Buyurtmani tasdiqlash</button>
+    </form>
+  </div>
+  <div class="co-summary">
+    <div class="co-section-title">Buyurtma</div>
+    {% for pid,item in cart.items %}
+    <div class="co-item">
+      <div class="co-img">{% if item.image %}<img src="{{ item.image }}">{% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.5rem">📦</div>{% endif %}</div>
+      <div><div class="co-iname">{{ item.name }}</div><div class="co-iqty">×{{ item.qty }}</div></div>
+      <div class="co-iprice">{{ item.price|floatformat:0 }}</div>
+    </div>
+    {% endfor %}
+    <div class="co-total"><span>Jami:</span><span>{{ cart_total|floatformat:0 }} so'm</span></div>
+  </div>
+</div>
+{% endblock %}

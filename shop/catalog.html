@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Katalog — {{ settings.shop_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.catalog-wrap{max-width:1280px;margin:0 auto;padding:40px;display:grid;grid-template-columns:240px 1fr;gap:32px}
+/* SIDEBAR */
+.filter-sidebar{position:sticky;top:90px;align-self:start}
+.filter-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.filter-title{font-family:var(--font);font-size:.8rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.cat-filter-item{display:block;padding:9px 14px;border-radius:6px;text-decoration:none;
+  color:var(--gray);font-size:.88rem;font-weight:500;transition:all .2s;margin-bottom:2px}
+.cat-filter-item:hover,.cat-filter-item.active{background:rgba(201,168,76,.1);color:var(--gold)}
+.price-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.price-input{background:var(--bg3);border:1px solid var(--border);color:var(--white);
+  padding:9px 12px;border-radius:6px;font-family:var(--body);font-size:.85rem;width:100%;outline:none;transition:border .2s}
+.price-input:focus{border-color:var(--gold)}
+.sort-sel{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--white);
+  padding:9px 12px;border-radius:6px;font-family:var(--body);font-size:.85rem;outline:none}
+.sort-sel option{background:var(--bg3)}
+.filter-apply{width:100%;background:linear-gradient(135deg,var(--gold),#a07830);color:#000;
+  border:none;padding:11px;border-radius:6px;font-family:var(--font);font-weight:700;
+  font-size:.85rem;cursor:pointer;margin-top:12px;letter-spacing:.5px}
+
+/* TOP BAR */
+.catalog-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.catalog-count{color:var(--gray);font-size:.9rem}
+.catalog-count span{color:var(--gold);font-weight:700}
+.search-bar{display:flex;gap:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.search-bar input{background:none;border:none;color:var(--white);padding:10px 16px;font-family:var(--body);font-size:.9rem;outline:none;width:220px}
+.search-bar input::placeholder{color:var(--gray)}
+.search-bar button{background:var(--gold);border:none;color:#000;padding:10px 16px;cursor:pointer;font-size:1rem}
+
+/* GRID */
+.prod-count{color:var(--gray);font-size:.88rem;margin-bottom:20px}
+.empty-cat{text-align:center;padding:80px 20px;color:var(--gray)}
+.empty-cat .big{font-size:4rem;margin-bottom:12px}
+@media(max-width:900px){
+  .catalog-wrap{grid-template-columns:1fr;padding:24px 16px}
+  .filter-sidebar{position:static}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="catalog-wrap">
+  <!-- SIDEBAR -->
+  <aside class="filter-sidebar">
+    <form method="get">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+
+      <div class="filter-section">
+        <div class="filter-title">Kategoriyalar</div>
+        <a href="/catalog/" class="cat-filter-item {% if not active_cat %}active{% endif %}">Barchasi</a>
+        {% for cat in categories %}
+        <a href="?cat={{ cat.slug }}{% if q %}&q={{ q }}{% endif %}" class="cat-filter-item {% if active_cat.pk == cat.pk %}active{% endif %}">
+          {{ cat.icon }} {{ cat.name }}
+        </a>
+        {% endfor %}
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Narx filtri</div>
+        <div class="price-inputs">
+          <input class="price-input" type="number" name="min" placeholder="Min" value="{{ request.GET.min }}">
+          <input class="price-input" type="number" name="max" placeholder="Max" value="{{ request.GET.max }}">
+        </div>
+        {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat.slug }}">{% endif %}
+        <button type="submit" class="filter-apply">Filtrlash</button>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Saralash</div>
+        <select class="sort-sel" name="sort" onchange="this.form.submit()">
+          <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Yangi avval</option>
+          <option value="price"       {% if sort == 'price'       %}selected{% endif %}>Arzon avval</option>
+          <option value="-price"      {% if sort == '-price'      %}selected{% endif %}>Qimmat avval</option>
+          <option value="-views"      {% if sort == '-views'      %}selected{% endif %}>Mashhur</option>
+        </select>
+      </div>
+    </form>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="catalog-top">
+      <div class="catalog-count">
+        Topildi: <span>{{ products|length }}</span> mahsulot
+        {% if active_cat %} — {{ active_cat.name }}{% endif %}
+        {% if q %} · "{{ q }}"{% endif %}
+      </div>
+      <form method="get" class="search-bar">
+        {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat.slug }}">{% endif %}
+        <input type="text" name="q" value="{{ q }}" placeholder="Qidirish...">
+        <button type="submit">🔍</button>
+      </form>
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+      {% for p in products %}
+      <div class="pcard" onclick="location.href='/product/{{ p.slug }}/'">
+        <div class="pcard-img">
+          {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">
+          {% else %}<div class="pcard-img-empty">{{ p.category.icon }}</div>{% endif %}
+          <div class="pcard-badges">
+            {% if p.discount_pct %}<span class="badge badge-sale">−{{ p.discount_pct }}%</span>{% endif %}
+            {% if p.is_new %}<span class="badge badge-new">NEW</span>{% endif %}
+            {% if p.is_featured %}<span class="badge badge-hot">🔥 TOP</span>{% endif %}
+          </div>
+          {% if not p.in_stock %}<div style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:800;color:var(--gray);letter-spacing:2px;font-size:.85rem">SOTILDI</div>{% endif %}
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-cat">{{ p.category.name }}</div>
+          <div class="pcard-name">{{ p.name }}</div>
+          <div class="pcard-footer">
+            <div>
+              <span class="pcard-price">{{ p.price|floatformat:0 }} <small style="font-size:.7rem">so'm</small></span>
+              {% if p.old_price %}<span class="pcard-old">{{ p.old_price|floatformat:0 }}</span>{% endif %}
+            </div>
+            {% if p.in_stock %}
+            <button class="pcard-btn" onclick="event.stopPropagation();addToCart({{ p.pk }},this)">+ Savat</button>
+            {% else %}
+            <span style="color:var(--gray);font-size:.78rem;font-family:var(--font)">Mavjud emas</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-cat">
+      <div class="big">🔍</div>
+      <p>Mahsulot topilmadi</p>
+      <a href="/catalog/" style="color:var(--gold);text-decoration:none;margin-top:12px;display:block">Barcha mahsulotlar →</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Sozlamalar{% endblock %}{% block page_title %}Sozlamalar{% endblock %}
+{% block content %}
+<div style="max-width:700px">
+<form method="post">{% csrf_token %}
+  <div class="panel-card" style="margin-bottom:20px">
+    <div class="panel-card-head"><span class="panel-card-title">🏪 Do'kon ma'lumotlari</span></div>
+    <div style="padding:28px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="fg"><label class="fl">Do'kon nomi</label><input class="fi" type="text" name="shop_name" value="{{ s.shop_name }}"></div>
+        <div class="fg"><label class="fl">Telefon</label><input class="fi" type="text" name="phone" value="{{ s.phone }}"></div>
+        <div class="fg" style="grid-column:1/-1"><label class="fl">Tagline (qisqa tavsif)</label><input class="fi" type="text" name="shop_tagline" value="{{ s.shop_tagline }}"></div>
+        <div class="fg" style="grid-column:1/-1"><label class="fl">Manzil</label><input class="fi" type="text" name="address" value="{{ s.address }}"></div>
+        <div class="fg"><label class="fl">Instagram (@username)</label><input class="fi" type="text" name="instagram" value="{{ s.instagram }}"></div>
+        <div class="fg"><label class="fl">Telegram (@username)</label><input class="fi" type="text" name="telegram" value="{{ s.telegram }}"></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel-card" style="margin-bottom:20px">
+    <div class="panel-card-head"><span class="panel-card-title">💳 To'lov ma'lumotlari</span></div>
+    <div style="padding:28px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="fg"><label class="fl">Karta raqami</label><input class="fi" type="text" name="card_number" value="{{ s.card_number }}" placeholder="8600 0000 0000 0000"></div>
+        <div class="fg"><label class="fl">Karta egasi</label><input class="fi" type="text" name="card_owner" value="{{ s.card_owner }}"></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel-card" style="margin-bottom:20px">
+    <div class="panel-card-head"><span class="panel-card-title">🏠 Bosh sahifa (Hero)</span></div>
+    <div style="padding:28px">
+      <div class="fg"><label class="fl">Sarlavha</label><input class="fi" type="text" name="hero_title" value="{{ s.hero_title }}"></div>
+      <div class="fg"><label class="fl">Tagline</label><input class="fi" type="text" name="hero_sub" value="{{ s.hero_sub }}"></div>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-gold" style="padding:14px 40px;font-size:.95rem">💾 Sozlamalarni saqlash</button>
+</form>
+</div>
+{% endblock %}

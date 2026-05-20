@@ -1,0 +1,28 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kategoriyalar{% endblock %}{% block page_title %}Kategoriyalar{% endblock %}
+{% block topbar_actions %}<a href="/panel/categories/add/" class="btn btn-gold">+ Qo'shish</a>{% endblock %}
+{% block content %}
+<div class="panel-card">
+  <table>
+    <thead><tr><th>#</th><th>Icon</th><th>Nomi</th><th>Tartib</th><th>Holat</th><th>Mahsulotlar</th><th>Amal</th></tr></thead>
+    <tbody>
+    {% for cat in cats %}
+    <tr>
+      <td style="color:var(--gray)">{{ cat.pk }}</td>
+      <td style="font-size:1.4rem">{{ cat.icon }}</td>
+      <td style="font-weight:700">{{ cat.name }}</td>
+      <td style="color:var(--gray)">{{ cat.order }}</td>
+      <td>{% if cat.is_active %}<span class="badge badge-active">Faol</span>{% else %}<span class="badge badge-inactive">Nofaol</span>{% endif %}</td>
+      <td style="font-family:var(--font);color:var(--gold)">{{ cat.cnt }}</td>
+      <td style="display:flex;gap:8px">
+        <a href="/panel/categories/{{ cat.pk }}/" class="btn btn-ghost btn-sm">✏️ Tahrir</a>
+        <a href="/panel/categories/{{ cat.pk }}/delete/" class="btn btn-danger btn-sm" onclick="return confirm('O\'chirilsinmi?')">🗑</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center;color:var(--gray);padding:40px">Kategoriyalar yo'q</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

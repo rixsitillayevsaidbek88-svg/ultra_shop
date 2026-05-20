@@ -1,0 +1,44 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-num" style="color:#f87171">{{ stats.new }}</div><div class="stat-label">🆕 Yangi buyurtmalar</div></div>
+  <div class="stat-card"><div class="stat-num">{{ stats.today_count }}</div><div class="stat-label">📅 Bugungi buyurtmalar</div></div>
+  <div class="stat-card"><div class="stat-num">{{ stats.today_rev|floatformat:0 }}</div><div class="stat-label">💰 Bugungi tushum (so'm)</div></div>
+  <div class="stat-card"><div class="stat-num">{{ stats.total_orders }}</div><div class="stat-label">📦 Jami buyurtmalar</div></div>
+  <div class="stat-card"><div class="stat-num">{{ stats.products }}</div><div class="stat-label">🛍 Mahsulotlar</div></div>
+  <div class="stat-card" {% if stats.low_stock %} style="border-color:rgba(249,115,22,.3)"{% endif %}>
+    <div class="stat-num" {% if stats.low_stock %}style="color:#fb923c"{% endif %}>{{ stats.low_stock }}</div>
+    <div class="stat-label">⚠️ Kam qolgan tovar</div>
+  </div>
+</div>
+
+<div class="panel-card">
+  <div class="panel-card-head">
+    <span class="panel-card-title">Oxirgi buyurtmalar</span>
+    <a href="/panel/orders/" class="btn btn-ghost btn-sm">Barchasi →</a>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Kod</th><th>Mijoz</th><th>Tel</th><th>Summa</th><th>To'lov</th><th>Holat</th><th>Vaqt</th><th></th></tr></thead>
+    <tbody>
+    {% for o in recent %}
+    <tr>
+      <td><a href="/panel/orders/{{ o.code }}/" style="font-family:var(--font);font-weight:700;color:var(--gold)">#{{ o.code }}</a></td>
+      <td style="font-weight:600">{{ o.name }}</td>
+      <td style="color:var(--gray)">{{ o.phone }}</td>
+      <td style="font-family:var(--font);font-weight:700">{{ o.total|floatformat:0 }} so'm</td>
+      <td style="color:var(--gray)">{{ o.get_payment_display }}</td>
+      <td><span class="badge badge-{{ o.status }}">{{ o.get_status_display }}</span></td>
+      <td style="color:var(--gray);font-size:.82rem">{{ o.created_at|date:"d.m H:i" }}</td>
+      <td><a href="/panel/orders/{{ o.code }}/" class="btn btn-ghost btn-sm">Ko'rish</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" style="text-align:center;color:var(--gray);padding:40px">Buyurtmalar yo'q</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

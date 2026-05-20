@@ -1,0 +1,18 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kategoriya{% endblock %}
+{% block page_title %}{% if cat %}Kategoriyani tahrirlash{% else %}Yangi kategoriya{% endif %}{% endblock %}
+{% block topbar_actions %}<a href="/panel/categories/" class="btn btn-ghost btn-sm">← Orqaga</a>{% endblock %}
+{% block content %}
+<div class="panel-card" style="max-width:480px">
+  <div class="panel-card-head"><span class="panel-card-title">{% if cat %}Tahrirlash{% else %}Qo'shish{% endif %}</span></div>
+  <div style="padding:28px">
+    <form method="post">{% csrf_token %}
+      <div class="fg"><label class="fl">Nomi *</label><input class="fi" type="text" name="name" value="{{ cat.name|default:'' }}" required placeholder="Kategoriya nomi"></div>
+      <div class="fg"><label class="fl">Emoji icon</label><input class="fi" type="text" name="icon" value="{{ cat.icon|default:'📦' }}" maxlength="5" placeholder="📦"><small style="color:var(--gray);font-size:.78rem;margin-top:4px;display:block">Emoji yozing: 👗 👟 💻 📱 🎮 🏠 💄 ...</small></div>
+      <div class="fg"><label class="fl">Tartib raqami</label><input class="fi" type="number" name="order" value="{{ cat.order|default:0 }}"></div>
+      {% if cat %}<div class="fg"><label class="fcheck"><input type="checkbox" name="is_active" {% if cat.is_active %}checked{% endif %}><span>Faol ko'rsatish</span></label></div>{% endif %}
+      <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;padding:13px">💾 Saqlash</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

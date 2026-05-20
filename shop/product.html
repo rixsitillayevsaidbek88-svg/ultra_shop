@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — {{ settings.shop_name }}{% endblock %}
+{% block extra_css %}
+<style>
+.pd-wrap{max-width:1280px;margin:0 auto;padding:48px 40px}
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-bottom:80px}
+/* GALLERY */
+.pd-gallery{}
+.pd-main-img{width:100%;aspect-ratio:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;position:relative}
+.pd-main-img img{width:100%;height:100%;object-fit:cover}
+.pd-main-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8rem}
+.pd-thumbs{display:flex;gap:10px}
+.pd-thumb{width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--border);cursor:pointer;opacity:.6;transition:all .2s}
+.pd-thumb:hover,.pd-thumb.active{opacity:1;border-color:var(--gold)}
+.pd-thumb img{width:100%;height:100%;object-fit:cover}
+/* INFO */
+.pd-info{}
+.pd-cat{color:var(--gold);font-size:.75rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px}
+.pd-name{font-family:var(--font);font-size:2rem;font-weight:800;line-height:1.2;color:var(--white);margin-bottom:20px}
+.pd-prices{display:flex;align-items:baseline;gap:16px;margin-bottom:8px}
+.pd-price{font-family:var(--font);font-size:2.2rem;font-weight:800;color:var(--gold)}
+.pd-oldprice{font-family:var(--font);font-size:1.2rem;color:var(--gray);text-decoration:line-through}
+.pd-discount{background:var(--red);color:#fff;padding:4px 10px;border-radius:4px;font-size:.78rem;font-weight:800;font-family:var(--font)}
+.pd-stock{display:flex;align-items:center;gap:8px;margin-bottom:28px;font-size:.88rem}
+.stock-dot{width:8px;height:8px;border-radius:50%}
+.pd-desc{color:var(--gray);line-height:1.8;font-size:.95rem;margin-bottom:36px;
+  border-top:1px solid var(--border);padding-top:24px}
+.pd-qty{display:flex;align-items:center;gap:0;margin-bottom:20px}
+.qty-btn{width:44px;height:44px;background:var(--bg3);border:1px solid var(--border);
+  color:var(--white);font-size:1.3rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--gold)}
+.qty-num{width:56px;height:44px;background:var(--bg2);border:1px solid var(--border);
+  border-left:none;border-right:none;text-align:center;color:var(--white);
+  font-family:var(--font);font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.qty-btn:first-child{border-radius:8px 0 0 8px}
+.qty-btn:last-child{border-radius:0 8px 8px 0}
+.pd-add-btn{width:100%;background:linear-gradient(135deg,var(--gold),#a07830);color:#000;
+  border:none;padding:16px;border-radius:8px;font-family:var(--font);font-weight:800;
+  font-size:1rem;cursor:pointer;letter-spacing:.5px;transition:transform .2s,box-shadow .2s;margin-bottom:12px}
+.pd-add-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,.3)}
+.pd-add-btn:disabled{background:var(--bg3);color:var(--gray);transform:none;box-shadow:none;cursor:not-allowed}
+.pd-go-cart{width:100%;background:transparent;color:var(--gold);border:1px solid var(--gold);
+  padding:14px;border-radius:8px;font-family:var(--font);font-weight:700;font-size:.9rem;
+  cursor:pointer;letter-spacing:.5px;text-decoration:none;text-align:center;display:block;
+  transition:all .2s}
+.pd-go-cart:hover{background:var(--gold);color:#000}
+/* META */
+.pd-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.pd-meta-item{background:var(--bg3);border:1px solid var(--border);padding:12px 16px;border-radius:8px;font-size:.83rem;color:var(--gray)}
+.pd-meta-item strong{color:var(--white);display:block;font-family:var(--font)}
+
+/* RELATED */
+.related-title{font-family:var(--font);font-size:1.5rem;font-weight:800;margin-bottom:24px}
+.related-scroll{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.related-scroll::-webkit-scrollbar{display:none}
+.r-card{flex-shrink:0;width:220px;background:var(--bg2);border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.r-card:hover{border-color:rgba(201,168,76,.3);transform:translateY(-2px)}
+.r-img{height:160px;overflow:hidden;background:var(--bg3)}
+.r-img img{width:100%;height:100%;object-fit:cover}
+.r-img-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.r-body{padding:14px}
+.r-name{font-family:var(--font);font-size:.88rem;font-weight:700;margin-bottom:6px;color:var(--white)}
+.r-price{font-family:var(--font);font-size:1rem;font-weight:800;color:var(--gold)}
+
+@media(max-width:768px){
+  .pd-wrap{padding:24px 16px}
+  .pd-grid{grid-template-columns:1fr;gap:32px}
+  .pd-name{font-size:1.5rem}
+  .pd-price{font-size:1.6rem}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pd-wrap">
+
+  <!-- BREADCRUMB -->
+  <div style="display:flex;gap:8px;align-items:center;color:var(--gray);font-size:.85rem;margin-bottom:32px">
+    <a href="/" style="color:var(--gray);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--gray)'">Bosh sahifa</a>
+    <span>›</span>
+    <a href="/catalog/" style="color:var(--gray);text-decoration:none" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--gray)'">Katalog</a>
+    <span>›</span>
+    <a href="/catalog/?cat={{ product.category.slug }}" style="color:var(--gray);text-decoration:none" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--gray)'">{{ product.category.name }}</a>
+    <span>›</span>
+    <span style="color:var(--white)">{{ product.name }}</span>
+  </div>
+
+  <div class="pd-grid">
+    <!-- GALLERY -->
+    <div class="pd-gallery">
+      <div class="pd-main-img" id="mainImgWrap">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImg">
+        {% else %}
+          <div class="pd-main-empty">{{ product.category.icon }}</div>
+        {% endif %}
+      </div>
+      {% if product.image %}
+      <div class="pd-thumbs">
+        <div class="pd-thumb active" onclick="setImg('{{ product.image.url }}',this)">
+          <img src="{{ product.image.url }}" alt="">
+        </div>
+        {% if product.image2 %}
+        <div class="pd-thumb" onclick="setImg('{{ product.image2.url }}',this)">
+          <img src="{{ product.image2.url }}" alt="">
+        </div>
+        {% endif %}
+        {% if product.image3 %}
+        <div class="pd-thumb" onclick="setImg('{{ product.image3.url }}',this)">
+          <img src="{{ product.image3.url }}" alt="">
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- INFO -->
+    <div class="pd-info">
+      <div class="pd-cat">{{ product.category.icon }} {{ product.category.name }}</div>
+      <h1 class="pd-name">{{ product.name }}</h1>
+      <div class="pd-prices">
+        <span class="pd-price">{{ product.price|floatformat:0 }} <small style="font-size:1rem;font-weight:500">so'm</small></span>
+        {% if product.old_price %}<span class="pd-oldprice">{{ product.old_price|floatformat:0 }}</span>{% endif %}
+        {% if product.discount_pct %}<span class="pd-discount">−{{ product.discount_pct }}%</span>{% endif %}
+      </div>
+      <div class="pd-stock">
+        {% if product.in_stock %}
+          <div class="stock-dot" style="background:var(--green)"></div>
+          <span style="color:var(--green)">Mavjud ({{ product.stock }} dona)</span>
+        {% else %}
+          <div class="stock-dot" style="background:var(--red)"></div>
+          <span style="color:var(--red)">Sotildi</span>
+        {% endif %}
+      </div>
+      {% if product.description %}
+      <div class="pd-desc">{{ product.description|linebreaks }}</div>
+      {% endif %}
+
+      {% if product.in_stock %}
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <span style="color:var(--gray);font-size:.88rem">Miqdor:</span>
+        <div class="pd-qty">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-num" id="qtyDisp">1</div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <button class="pd-add-btn" id="addBtn" onclick="addToCartPD({{ product.pk }})">
+        🛒 Savatga qo'shish
+      </button>
+      <a href="/cart/" class="pd-go-cart" id="goCart" style="display:none">Savatga o'tish →</a>
+      {% else %}
+      <button class="pd-add-btn" disabled>Sotilgan</button>
+      {% endif %}
+
+      <div class="pd-meta">
+        <div class="pd-meta-item"><strong>⚡ Yetkazish</strong>1-3 kun</div>
+        <div class="pd-meta-item"><strong>🛡️ Kafolat</strong>14 kun qaytarish</div>
+        <div class="pd-meta-item"><strong>👁 Ko'rishlar</strong>{{ product.views }}</div>
+        <div class="pd-meta-item"><strong>📦 Kategoriya</strong>{{ product.category.name }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED -->
+  {% if related %}
+  <div>
+    <h2 class="related-title">O'xshash mahsulotlar</h2>
+    <div class="related-scroll">
+      {% for p in related %}
+      <div class="r-card" onclick="location.href='/product/{{ p.slug }}/'">
+        <div class="r-img">
+          {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">
+          {% else %}<div class="r-img-empty">{{ p.category.icon }}</div>{% endif %}
+        </div>
+        <div class="r-body">
+          <div class="r-name">{{ p.name }}</div>
+          <div class="r-price">{{ p.price|floatformat:0 }} so'm</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let qty = 1;
+function changeQty(d){
+  qty = Math.max(1,qty+d);
+  document.getElementById('qtyDisp').textContent = qty;
+}
+function setImg(url,el){
+  document.getElementById('mainImg').src = url;
+  document.querySelectorAll('.pd-thumb').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+function addToCartPD(pid){
+  fetch('/api/cart/add/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF()},
+    body:JSON.stringify({product_id:pid,qty:qty})})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){
+      const btn=document.getElementById('addBtn');
+      btn.textContent='✓ Qo\'shildi!';
+      document.getElementById('goCart').style.display='block';
+      updateBadge(d.count);showToast(`${qty} ta savatga qo\'shildi ✓`);
+    }
+  });
+}
+</script>
+{% endblock %}

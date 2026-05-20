@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtma qabul qilindi — {{ settings.shop_name }}{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:40px 20px">
+  <div style="max-width:520px;width:100%;text-align:center">
+    <div style="width:100px;height:100px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);
+      border-radius:50%;display:flex;align-items:center;justify-content:center;
+      font-size:2.8rem;margin:0 auto 28px">✅</div>
+    <h1 style="font-family:var(--font);font-size:2rem;font-weight:800;margin-bottom:8px;color:var(--white)">
+      Buyurtma qabul qilindi!
+    </h1>
+    <p style="color:var(--gray);margin-bottom:32px">
+      Tez orada siz bilan bog'lanamiz 🚀
+    </p>
+    <div style="background:var(--bg2);border:1px solid rgba(201,168,76,.2);border-radius:var(--radius);padding:28px;text-align:left;margin-bottom:24px">
+      <div style="font-family:var(--font);font-size:.75rem;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:16px">Buyurtma ma'lumotlari</div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem">
+        <span style="color:var(--gray)">Buyurtma kodi</span>
+        <strong style="font-family:var(--font);color:var(--gold)">#{{ order.code }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem">
+        <span style="color:var(--gray)">Ism</span><strong>{{ order.name }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem">
+        <span style="color:var(--gray)">Telefon</span><strong>{{ order.phone }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem">
+        <span style="color:var(--gray)">Manzil</span><strong>{{ order.address }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem">
+        <span style="color:var(--gray)">To'lov</span><strong>{{ order.get_payment_display }}</strong>
+      </div>
+      <div style="margin-top:16px">
+        {% for item in order.items.all %}
+        <div style="display:flex;justify-content:space-between;font-size:.88rem;padding:6px 0;color:var(--gray)">
+          <span>{{ item.product_name }} ×{{ item.qty }}</span>
+          <span>{{ item.subtotal|floatformat:0 }} so'm</span>
+        </div>
+        {% endfor %}
+        <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);margin-top:8px">
+          <strong style="font-family:var(--font);color:var(--white)">Jami:</strong>
+          <strong style="font-family:var(--font);font-size:1.2rem;color:var(--gold)">{{ order.total|floatformat:0 }} so'm</strong>
+        </div>
+      </div>
+    </div>
+    <a href="/" class="btn-gold" style="margin-right:12px">Bosh sahifaga →</a>
+    <a href="/catalog/" class="btn-outline">Xaridni davom ettirish</a>
+  </div>
+</div>
+{% endblock %}

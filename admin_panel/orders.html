@@ -1,0 +1,34 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Buyurtmalar{% endblock %}{% block page_title %}Buyurtmalar{% endblock %}
+{% block content %}
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+  <a href="/panel/orders/" class="btn {% if not sel %}btn-gold{% else %}btn-ghost{% endif %} btn-sm">Barchasi</a>
+  {% for v,l in status_choices %}
+  <a href="?status={{ v }}" class="btn {% if sel == v %}btn-gold{% else %}btn-ghost{% endif %} btn-sm">{{ l }}</a>
+  {% endfor %}
+</div>
+<div class="panel-card">
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Kod</th><th>Mijoz</th><th>Telefon</th><th>Manzil</th><th>Summa</th><th>To'lov</th><th>Holat</th><th>Vaqt</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+    <tr>
+      <td><a href="/panel/orders/{{ o.code }}/" style="font-family:var(--font);font-weight:700;color:var(--gold)">#{{ o.code }}</a></td>
+      <td style="font-weight:600">{{ o.name }}</td>
+      <td style="color:var(--gray)">{{ o.phone }}</td>
+      <td style="color:var(--gray);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ o.address }}</td>
+      <td style="font-family:var(--font);font-weight:800;color:var(--gold)">{{ o.total|floatformat:0 }}</td>
+      <td style="color:var(--gray)">{{ o.get_payment_display }}</td>
+      <td><span class="badge badge-{{ o.status }}">{{ o.get_status_display }}</span></td>
+      <td style="color:var(--gray);font-size:.8rem;white-space:nowrap">{{ o.created_at|date:"d.m.Y H:i" }}</td>
+      <td><a href="/panel/orders/{{ o.code }}/" class="btn btn-ghost btn-sm">Ko'rish</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9" style="text-align:center;color:var(--gray);padding:40px">Buyurtmalar yo'q</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}
